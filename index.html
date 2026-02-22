@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Political Compass Quiz (Myanmar)</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f9fafb;
+  padding: 20px;
+}
+
+.container {
+  max-width: 700px;
+  margin: auto;
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 6px 25px rgba(0,0,0,0.08);
+}
+
+h2 { font-size: 20px; }
+
+button {
+  width: 100%;
+  padding: 12px;
+  margin: 6px 0;
+  font-size: 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.b2 { background:#15803d; color:#fff; }
+.b1 { background:#22c55e; color:#fff; }
+.b0 { background:#9ca3af; color:#fff; }
+.b-1 { background:#f87171; color:#fff; }
+.b-2 { background:#dc2626; color:#fff; }
+.b-restart { background:#3b82f6; color:#fff; margin-top: 20px; font-weight: bold; } /* ပြန်လည်ဖြေဆိုရန် ခလုတ်အတွက် အရောင်သစ် */
+
+button:hover { opacity: 0.9; }
+
+/* Progress bar */
+.progress-container {
+  width: 100%;
+  height: 18px;
+  background: #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 15px;
+}
+
+#progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,#16a34a,#22c55e,#4ade80);
+  background-size: 200% 100%;
+  animation: flow 2s linear infinite;
+  transition: width 0.4s ease;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-right: 8px;
+}
+
+#progress-text {
+  font-size: 11px;
+  font-weight: bold;
+  color: #fff;
+}
+
+@keyframes flow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+/* Result */
+#result-area {
+  display: none;
+  text-align: center;
+}
+
+#grid {
+  width: 260px;
+  height: 260px;
+  margin: 20px auto;
+  border: 2px solid #9ca3af;
+  background: 
+    linear-gradient(to right, transparent 129px, #6b7280 129px, #6b7280 131px, transparent 131px),
+    linear-gradient(to bottom, transparent 129px, #6b7280 129px, #6b7280 131px, transparent 131px),
+    #f3f4f6;
+  position: relative;
+}
+
+#marker {
+  width: 12px;
+  height: 12px;
+  background: red;
+  border-radius: 50%;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 5px rgba(0,0,0,0.5);
+}
+
+#desc {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #374151;
+  white-space: pre-line;
+  text-align: left;
+  background: #f3f4f6;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="quiz-area">
+  <div class="progress-container">
+    <div id="progress-bar"><span id="progress-text">0%</span></div>
+  </div>
+
+  <p><strong>မေးခွန်း <span id="q-num">1</span> / 30</strong></p>
+  <h2 id="q-text"></h2>
+
+  <button class="b2" onclick="answer(2)">လုံးဝသဘောတူသည်</button>
+  <button class="b1" onclick="answer(1)">သဘောတူသည်</button>
+  <button class="b0" onclick="answer(0)">ကြားနေ</button>
+  <button class="b-1" onclick="answer(-1)">သဘောမတူပါ</button>
+  <button class="b-2" onclick="answer(-2)">လုံးဝသဘောမတူပါ</button>
+</div>
+
+<div id="result-area">
+  <h2>သင်၏ နိုင်ငံရေးသဘောထား</h2>
+  <div id="grid"><div id="marker"></div></div>
+  <div id="desc"></div>
+  <button class="b-restart" onclick="restartQuiz()">ပြန်လည်ဖြေဆိုမည်</button>
+</div>
+
+</div>
+
+<script>
+const questions = [
+  // --- Economic (X) ---
+  { q: "အစိုးရသည် အခြေခံလူတန်းစားများအတွက် အခမဲ့ ကျန်းမာရေးစောင့်ရှောက်မှု ပေးသင့်သည်။", axis: 'x', w: -1 },
+  { q: "ဈေးကွက်ကို အစိုးရက ထိန်းချုပ်ခြင်းထက် လွတ်လပ်စွာ ထားသင့်သည်။", axis: 'x', w: 1 },
+  { q: "ချမ်းသာသူများထံမှ အခွန်ပိုကောက်ခြင်းသည် တရားမျှတသည်။", axis: 'x', w: -1 },
+  { q: "ပုဂ္ဂလိကပိုင်ဆိုင်ခွင့်သည် တိုင်းပြည်တိုးတက်မှုအတွက် အခြေခံအကျဆုံးဖြစ်သည်။", axis: 'x', w: 1 },
+  { q: "အရေးကြီးသော လုပ်ငန်းကြီးများကို အစိုးရကသာ ပိုင်ဆိုင်သင့်သည်။", axis: 'x', w: -1 },
+  { q: "အစိုးရ၏ ထောက်ပံ့ကြေး (Welfare) သည် လူများကို ပျင်းရိစေသည်။", axis: 'x', w: 1 },
+  { q: "အခြေခံ အလုပ်သမား အခွင့်အရေးအတွက် အစိုးရက လုပ်ငန်းရှင်များကို ထိန်းချုပ်သင့်သည်။", axis: 'x', w: -1 },
+  { q: "အခွန်နည်းပါးခြင်းက စီးပွားရေးကို ပိုမိုလှုံ့ဆော်ပေးနိုင်သည်။", axis: 'x', w: 1 },
+  { q: "မြေယာပိုင်ဆိုင်ခွင့်ကို အစိုးရက တင်းကျပ်စွာ စီမံခန့်ခွဲသင့်သည်။", axis: 'x', w: -1 },
+  { q: "ဈေးကွက်အတွင်း အပြိုင်အဆိုင်ရှိခြင်းက စားသုံးသူများအတွက် အကောင်းဆုံးဖြစ်သည်။", axis: 'x', w: 1 },
+  { q: "အမွေဆက်ခံသည့် ပိုင်ဆိုင်မှုများအပေါ် အစိုးရက အခွန်ကြီးလေးစွာ ကောက်သင့်သည်။", axis: 'x', w: -1 },
+  { q: "နိုင်ငံတကာ ကုန်သွယ်မှုတွင် ပြည်တွင်းလုပ်ငန်းရှင်များကို အစိုးရက အကာအကွယ်ပေးသင့်သည်။", axis: 'x', w: -1 },
+  { q: "စွမ်းအင်နှင့် လျှပ်စစ်ကဲ့သို့ ဝန်ဆောင်မှုများကို ပုဂ္ဂလိကသို့ လွှဲပြောင်းပေးသင့်သည်။", axis: 'x', w: 1 },
+  { q: "အနည်းဆုံးအခကြေးငွေ သတ်မှတ်ခြင်းသည် စီးပွားရေးကို ထိခိုက်စေသည်။", axis: 'x', w: 1 },
+  { q: "အစိုးရသည် စီးပွားရေးလုပ်ငန်းများတွင် ပါဝင်ပတ်သက်မှု အနည်းဆုံးသာ ဖြစ်သင့်သည်။", axis: 'x', w: 1 },
+
+  // --- Social/Authoritarian (Y-Axis) 15 Questions ---
+  { q: "နိုင်ငံတော် တည်ငြိမ်ရေးအတွက် လူထု၏ လွတ်လပ်ခွင့်ကို လိုအပ်သလို ကန့်သတ်နိုင်သည်။", axis: 'y', w: 1 },
+  { q: "လူတစ်ဦးချင်းစီ၏ ကိုယ်ပိုင်ဆုံးဖြတ်ချက်များတွင် အစိုးရက ဝင်မပါသင့်ပါ။", axis: 'y', w: -1 },
+  { q: "ရိုးရာယဉ်ကျေးမှုနှင့် ဘာသာရေးစံနှုန်းများကို အစိုးရက ထိန်းသိမ်းစောင့်ရှောက်သင့်သည်။", axis: 'y', w: 1 },
+  { q: "မည်သည့်အကြောင်းကြောင့်မျှ လွတ်လပ်စွာ ထုတ်ဖော်ပြောဆိုခွင့်ကို မပိတ်ပင်သင့်ပါ။", axis: 'y', w: -1 },
+  { q: "ပြင်းထန်သော ရာဇဝတ်မှုများအတွက် သေဒဏ်ပေးခြင်းကို ထောက်ခံသည်။", axis: 'y', w: 1 },
+  { q: "အစိုးရသည် နိုင်ငံသားများ၏ အင်တာနက်အသုံးပြုမှုကို စောင့်ကြည့်ခွင့်ရှိသင့်သည်။", axis: 'y', w: 1 },
+  { q: "ကျောင်းများတွင် ဘာသာရေးစာပေကို မသင်မနေရ သင်ကြားပေးသင့်သည်။", axis: 'y', w: 1 },
+  { q: "ဆန္ဒပြခွင့်သည် မည်သည့်အခြေအနေမျိုးမှာမဆို ရှိရမည့် အခြေခံအခွင့်အရေးဖြစ်သည်။", axis: 'y', w: -1 },
+  { q: "နိုင်ငံခြားသား ရွှေ့ပြောင်းအခြေချသူများကို တင်းကျပ်စွာ စစ်ဆေးသင့်သည်။", axis: 'y', w: 1 },
+  { q: "လူတစ်ဦး၏ လိင်ပိုင်းဆိုင်ရာ ရွေးချယ်မှုသည် ၎င်း၏ ကိုယ်ပိုင်လွတ်လပ်ခွင့်သာ ဖြစ်သည်။", axis: 'y', w: -1 },
+  { q: "အများပြည်သူနေရာများတွင် CCTV ဖြင့် စောင့်ကြည့်ခြင်းသည် လုံခြုံရေးအတွက် လိုအပ်သည်။", axis: 'y', w: 1 },
+  { q: "အွန်လိုင်းပေါ်မှ သတင်းမှားများကို အစိုးရက တင်းကျပ်စွာ ထိန်းချုပ်ရမည်။", axis: 'y', w: 1 },
+  { q: "လူငယ်တိုင်း စစ်မှုမထမ်းမနေရ စနစ်ကို ထောက်ခံသည်။", axis: 'y', w: 1 },
+  { q: "နိုင်ငံတော်သီချင်းနှင့် အလံကို မလေးစားသူများကို အရေးယူသင့်သည်။", axis: 'y', w: 1 },
+  { q: "ဆေးခြောက်ကဲ့သို့သော မူးယစ်ဆေးများကို ဥပဒေဖြင့် လုံးဝ တားမြစ်ထားသင့်သည်။", axis: 'y', w: 1 }
+];
+
+let current = 0;
+let scoreX = 0;
+let scoreY = 0;
+
+const maxX = questions.filter(q => q.axis === 'x').length * 2;
+const maxY = questions.filter(q => q.axis === 'y').length * 2;
+
+function load() {
+  if (current < questions.length) {
+    document.getElementById("q-text").innerText = questions[current].q;
+    document.getElementById("q-num").innerText = current + 1;
+
+    let percent = Math.round((current / questions.length) * 100);
+    document.getElementById("progress-bar").style.width = percent + "%";
+    document.getElementById("progress-text").innerText = percent + "%";
+  } else {
+    showResult();
+  }
+}
+
+function answer(val) {
+  const q = questions[current];
+  if (q.axis === 'x') scoreX += val * q.w;
+  else scoreY += val * q.w;
+  current++;
+  load();
+}
+
+function showResult() {
+  document.getElementById("quiz-area").style.display = "none";
+  document.getElementById("result-area").style.display = "block";
+
+  // Limit bounds to avoid marker going completely outside the box
+  let normX = Math.max(-1, Math.min(1, scoreX / maxX));
+  let normY = Math.max(-1, Math.min(1, scoreY / maxY));
+
+  const xPos = normX * 130 + 130;
+  const yPos = 130 - normY * 130;
+
+  document.getElementById("marker").style.left = xPos + "px";
+  document.getElementById("marker").style.top = yPos + "px";
+
+  let resultTitle = "";
+  let resultDesc = "";
+
+  if (scoreX <= 0 && scoreY >= 0) {
+      resultTitle = "<strong>Authoritarian Left (ဆိုရှယ်လစ်ယိမ်း)</strong>";
+      resultDesc = "(အစိုးရမှ စီးပွားရေးကို တင်းကျပ်စွာ ထိန်းချုပ်ကာ လူမှုရေးလွတ်လပ်ခွင့်ကို ကန့်သတ်ထားသော စနစ်ဖြစ်သည်။ ဥပမာ - တရုတ်၊ ကျူးဘား၊ မြောက်ကိုရီးယား)";
+  } else if (scoreX > 0 && scoreY >= 0) {
+      resultTitle = "<strong>Authoritarian Right (ကွန်ဆာဗေးတစ်)</strong>";
+      resultDesc = "(ရိုးရာစံနှုန်းနှင့် အမိန့်အာဏာကို ဦးစားပေးပြီး လူမှုရေးလွတ်လပ်ခွင့်ကို ထိန်းချုပ်သော်လည်း၊ စီးပွားရေးလုပ်ကိုင်ခွင့်ကို လွတ်လပ်စွာ ခွင့်ပြုထားသော စနစ်ဖြစ်သည်။ ဥပမာ - စင်ကာပူ၊ ဆော်ဒီအာရေးဘီးယား)";
+  } else if (scoreX <= 0 && scoreY < 0) {
+      resultTitle = "<strong>Libertarian Left (လစ်ဘရယ် / ဆိုရှယ်ဒီမိုကရက်တစ်)</strong>";
+      resultDesc = "(တစ်ကိုယ်ရည်လွတ်လပ်ခွင့်ကို အပြည့်အဝအားပေးပြီး လူတန်းစားကွာဟမှုနည်းပါးစေရန် အစိုးရမှ လူမှုဖူလုံရေးစနစ်ဖြင့် ထိန်းကျောင်းပေးသော စနစ်ဖြစ်သည်။ ဥပမာ - ဆွီဒင်၊ နော်ဝေး၊ ဖင်လန်)";
+  } else {
+      resultTitle = "<strong>Libertarian Right (လစ်ဘာတေးရီးယန်း)</strong>";
+      resultDesc = "(စီးပွားရေးနှင့် လူမှုရေး နှစ်ရပ်စလုံးတွင် အစိုးရပါဝင်ပတ်သက်မှုကို အနည်းဆုံးထားကာ တစ်သီးပုဂ္ဂလလွတ်လပ်ခွင့်ကို အမြင့်ဆုံးပေးထားသော စနစ်ဖြစ်သည်။ ဥပမာ - ဆွစ်ဇာလန်၊ အမေရိကန် [အချို့သော ပြည်နယ်များ])";
+  }
+
+  document.getElementById("desc").innerHTML = resultTitle + "<br><br>" + resultDesc;
+}
+
+// ပြန်လည်ဖြေဆိုရန် Function
+function restartQuiz() {
+  current = 0;
+  scoreX = 0;
+  scoreY = 0;
+  
+  document.getElementById("result-area").style.display = "none";
+  document.getElementById("quiz-area").style.display = "block";
+  
+  load();
+}
+
+load();
+</script>
+
+</body>
+</html>
